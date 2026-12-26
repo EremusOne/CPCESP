@@ -153,7 +153,6 @@ bool UI_REM::welcome(const ui_welcome_t& wc) {
 
     int contentW = max(logoW * sx, cardsW);
     for (const string& l : lines) contentW = max(contentW, (int) textWidth(l));
-    if (wc.warning) contentW = max(contentW, (int) textWidth(wc.warning));
     // The footer's bar: the web at its left, the version at its right
     const int barPad = 4;
     if (wc.footer || wc.footerRight)
@@ -167,7 +166,6 @@ bool UI_REM::welcome(const ui_welcome_t& wc) {
     const int bandH = logoH ? logoH + bandTextH + 2 * WELCOME_GAP : 0;
     int h = 2 + bandH + WELCOME_GAP + (int) lines.size() * lineH + WELCOME_GAP;
     if (!cards.empty()) h += cardsH + WELCOME_GAP;
-    if (wc.warning) h += lineH;
     h += lineH + 4;   // The countdown, then the key to press
     const int barH = fh + 2;
     if (wc.footer || wc.footerRight) h += barH;
@@ -222,7 +220,6 @@ bool UI_REM::welcome(const ui_welcome_t& wc) {
         y += cardsH + WELCOME_GAP;
     }
 
-    if (wc.warning) { centredLine(x0, w, y, wc.warning, wc.warnColor, wc.bg); y += lineH; }
 
     // The footer's bar, at the bottom of the window
     if (wc.footer || wc.footerRight) {

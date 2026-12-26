@@ -63,7 +63,6 @@ static void* crdAllocFast(size_t n) {
     return heap_caps_malloc(n, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
 }
 static void crdRelease(void* p) { heap_caps_free(p); }
-static uint32_t crdClock() { return (uint32_t) esp_timer_get_time(); }
 
 // The other core draws the odd rows while this one draws the even ones. With the machine
 // stopped it has little to do: the audio task, above this one, and the video interrupt.
@@ -137,7 +136,6 @@ bool UI_REM::credits(const ui_credits_t& c) {
     s.hscale = c.hscale;
     s.sbits = vga->SBits;
     s.swizzle = true;
-    s.clockUs = crdClock;
     CrdSplit split;
     const bool twoCores = crdSplitStart(&split);
     if (twoCores) s.split = crdSplit;
@@ -169,33 +167,16 @@ bool UI_REM::credits(const ui_credits_t& c) {
     }
     const bool music = mod && c.musicStart && c.musicFrame && c.musicStart(mod, mlen, mclock);
 
-    // The slowest frame, and where its time went: before the engine's own clock started,
-    // in the engine, after it stopped. And the slowest turn of the whole loop (the frame,
-    // the music, the keys), which has to fit in a frame
     uint32_t musicTicks = 0;
     int secretPos = 0;              // Letters of c.secret typed so far
     if (c.secretTyped) *c.secretTyped = false;
-    int64_t worst = 0, worstLoop = 0;
-    uint32_t worstAt = 0, worstInside = 0, worstBefore = 0, worstAfter = 0, worstLoopAt = 0, worstMusic = 0;
     for (;;) {
         if (c.waitFrame) c.waitFrame(); else vTaskDelay(20 / portTICK_PERIOD_MS);
 
-        const uint32_t n = eng->frames();
-        const int64_t t0 = esp_timer_get_time();
         if (!eng->frame()) break;
-        const int64_t t1 = esp_timer_get_time();
-        if (t1 - t0 > worst) {
-            const CreditsEngine::Profile& p = eng->profile();
-            worst = t1 - t0;
-            worstAt = n;
-            worstInside = p.last;
-            worstBefore = p.lastStart - (uint32_t) t0;
-            worstAfter = (uint32_t) t1 - p.lastEnd;
-        }
 
         // The music's clock: what is seen follows what is heard, whatever the frames' rate
         if (music && c.musicFrame(eng->volume())) eng->setClock(++musicTicks);
-        const int64_t t2 = esp_timer_get_time();
 
         fabgl::VirtualKeyItem k;
         while (readKbd(&k)) {
@@ -233,32 +214,14 @@ bool UI_REM::credits(const ui_credits_t& c) {
             }
         }
 
-        const int64_t loop = esp_timer_get_time() - t0;
-        if (loop > worstLoop) { worstLoop = loop; worstLoopAt = n; worstMusic = (uint32_t) (t2 - t1); }
     }
 
     if (music && c.musicStop) c.musicStop();
     crdRelease(unpacked);
-    const uint32_t frames = eng->frames();
-    const uint32_t ticks = eng->ticks();
-    const CreditsEngine::Profile prof = eng->profile();
     eng->end();
     eng->~CreditsEngine();
     heap_caps_free(m);
     if (twoCores) crdSplitStop(&split);
 
-    printf("Credits: %u frames (rows and stars on %s, star lists in %s)\n", (unsigned) frames,
-           twoCores ? "two cores" : "one core", prof.fastLists ? "internal RAM" : "PSRAM");
-    printf("  clock: %u ticks for %u frames (the music's, if it has one)\n", (unsigned) ticks, (unsigned) frames);
-    printf("  longest frame %u us, frame %u: %u before the engine, %u in it, %u after\n", (unsigned) worst,
-           (unsigned) worstAt, (unsigned) worstBefore, (unsigned) worstInside, (unsigned) worstAfter);
-    printf("  longest loop turn %u us, frame %u, music %u us\n", (unsigned) worstLoop, (unsigned) worstLoopAt,
-           (unsigned) worstMusic);
-    printf("  the intro's model: up to %u entries in the rows' lists\n", (unsigned) prof.wireEntries);
-    static const char* const scene[4] = { "open ", "logo ", "burst", "roll " };
-    for (int i = 0; i < 4; i++)
-        if (prof.worst[i])
-            printf("  %s worst %5u us: rows after the sync %5u, next frame %5u; longest next frame %5u\n", scene[i],
-                   (unsigned) prof.worst[i], (unsigned) prof.rows[i], (unsigned) prof.points[i], (unsigned) prof.nextMax[i]);
     return true;
 }

@@ -224,7 +224,6 @@ struct crd_screen_t {
     uint8_t sbits;              // Sync bits, ORed into every byte
     bool swizzle;               // Bytes in 16 bit pairs swapped (ESP32 I2S): x ^ 2
     int winX, winY, winW, winH; // The window; winW 0: 85% of the screen, centred
-    uint32_t (*clockUs)();      // Optional: microseconds, for profile()
     // Optional: a second core. Runs rows(ctx, 0, 2) here and rows(ctx, 1, 2) on the other
     // core at the same time (the even rows and the odd ones), and returns when both are done
     void (*split)(void (*rows)(void* ctx, int first, int step), void* ctx);
@@ -306,17 +305,6 @@ public:
 
     uint32_t frames() const { return t; }
     uint32_t ticks() const { return clk; }
-
-    // What the timeline came to: ticks of 1/50 s, to check against the music
-    struct Timing { uint32_t length, burst, rollStart, rollEnd, closeAt, holdTicks; int32_t rollRows; float pixelsPerSecond; bool fits; };
-    const Timing& timing() const { return tim; }
-
-    // With clockUs: the slowest frame of each scene (open, logo, burst, roll), and in it
-    // the rows' part (right after the sync) and the next frame's preparation (the stars
-    // and particles), in microseconds
-    // last: the frame just drawn, and when it started and ended (clockUs)
-    struct Profile { uint32_t worst[4], points[4], rows[4], nextMax[4], last, lastStart, lastEnd, wireEntries, wireNow; bool fastLists, twoCores; };
-    const Profile& profile() const { return prof; }
 
 private:
 
@@ -412,7 +400,6 @@ private:
     int32_t* widths;            // Of every name of the NAMES items
     int32_t  total;             // Rows of the whole roll
     int      firstItem;         // The first item that reaches the window this frame
-    Profile  prof;
     Point*   pts;
     int      npts, nstars;
     int      base[2], alive[2]; // The two halves of the points (one a core): where each
@@ -430,7 +417,6 @@ private:
     uint8_t  scene;
     uint32_t sceneT, sceneStart;    // Ticks since the scene began, and when it did
     uint32_t seed;
-    Timing   tim;
 
     // Intro
     uint32_t tMeet, tZoom0, tZoom1, tType, tGlint, tBurst;

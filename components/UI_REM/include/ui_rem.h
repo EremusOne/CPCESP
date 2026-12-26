@@ -417,7 +417,6 @@ struct ui_welcome_t {
     const uint8_t* logo = nullptr;    // EBF8: "EBF8", width, height (16 bits LE), a byte a pixel
     const char* bandText = nullptr;   // A line on the logo's band, under it (a copyright), in bandTextColor
     const char* text = "";            // Lines split by '\n'; the first one in titleColor
-    const char* warning = nullptr;    // A line in warnColor (pre-releases), nullptr none
     const char* footer = nullptr;     // A bar at the bottom of the window (the web), in footerColor
     const char* footerRight = nullptr; // The same bar's right end (the version)
     ui_welcome_card_t cards[2];
@@ -430,7 +429,7 @@ struct ui_welcome_t {
     uint8_t screenColor = 0;          // Around the window
     uint8_t logoBg = 0;               // The logo's band
     uint8_t bandTextColor = 0;
-    uint8_t bg = 0, fg = 0, titleColor = 0, warnColor = 0, footerColor = 0, footerBg = 0;
+    uint8_t bg = 0, fg = 0, titleColor = 0, footerColor = 0, footerBg = 0;
     uint8_t outerBorder = 0, innerBorder = 0;
     uint8_t plateColor = 0b111111;    // The cards' plates
 };

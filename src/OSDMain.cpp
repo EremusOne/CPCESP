@@ -2185,7 +2185,6 @@ bool OSD::welcomeScreen(bool about, uint8_t seconds, char* letter) {
     wc.bg = CPC_BLUE;
     wc.fg = CPC_BRIGHTYELLOW;
     wc.titleColor = CPC_BRIGHTWHITE;
-    wc.warnColor = CPC_PINK;
     wc.footerColor = CPC_BRIGHTWHITE;   // The colours of the menus' title bars
     wc.footerBg = CPC_WHITE;
     wc.outerBorder = CPC_BLACK;
@@ -2223,10 +2222,6 @@ void OSD::AboutDlg() {
     c.secret = EGG_WORD;
     c.secretTyped = &egg;
 
-    // The video ISR while they run: whether it ever came late (see VIDEO::isrWorstLate)
-    VIDEO::isrStatsReset();
-    const uint32_t frame0 = VIDEO::isrFrames;
-
     if (credits(c)) click();
     // The easter egg: its game, and from now on the About offers it too
     if (egg) {
@@ -2236,10 +2231,6 @@ void OSD::AboutDlg() {
         }
         creditsEgg();
     }
-
-    printf("  video ISR: %u times late by more than a line; at worst %u us late, frame %u of the credits\n",
-           (unsigned) VIDEO::isrLateCount, (unsigned) (VIDEO::isrWorstLate / CONFIG_ESP32_DEFAULT_CPU_FREQ_MHZ),
-           (unsigned) (VIDEO::isrWorstFrame - frame0));
 
     if (VIDEO::OSD) OSD::drawStats(); // Redraw stats for 16:9 modes
 

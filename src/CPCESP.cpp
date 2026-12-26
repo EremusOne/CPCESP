@@ -533,10 +533,6 @@ int64_t CPCESP::idle;
 uint8_t CPCESP::ESP_delay = 1;
 int CPCESP::ESPoffset = 0;
 
-//=======================================================================================
-// LOGGING / TESTING
-//=======================================================================================
-
 extern Font Font8x8;
 
 void showMemInfo(const char* caption = "ZX-CPCESP-IDF") {

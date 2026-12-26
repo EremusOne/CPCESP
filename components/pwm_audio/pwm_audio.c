@@ -296,8 +296,6 @@ static bool IRAM_ATTR timer_group_isr(gptimer_handle_t timer, const gptimer_alar
 
 static void IRAM_ATTR timer_group_isr(void *para) {
 
-    // int64_t m = xthal_get_ccount();
-
     // if (g_isr_ringbuf == NULL) {
     //     return;
     // }

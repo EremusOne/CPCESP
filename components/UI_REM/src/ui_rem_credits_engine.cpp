@@ -273,9 +273,6 @@ bool CreditsEngine::begin(const uint8_t* data, const crd_screen_t& screen, uint8
     nstars = 0;
     nents[0] = nents[1] = 0;
     for (int y = 0; y < H; y++) head[0][y] = head[1][y] = -1;
-    memset(&prof, 0, sizeof(prof));
-    prof.fastLists = fastLists;
-    prof.twoCores = scr.split != nullptr;
     firstItem = 0;
 
     seed = 0x2545F491;
@@ -344,7 +341,6 @@ bool CreditsEngine::begin(const uint8_t* data, const crd_screen_t& screen, uint8
 void CreditsEngine::layoutTimeline() {
 
     const bool hasLogo = hdr->logo != CRD_NONE && hdr->logo < hdr->n_images;
-    memset(&tim, 0, sizeof(tim));
 
     if (!hasLogo) {
         tMeet = tZoom0 = tZoom1 = tType = tGlint = tBurst = T_OPEN;
@@ -373,24 +369,14 @@ void CreditsEngine::layoutTimeline() {
     uint32_t holds = 0;
     for (int i = 0; i < hdr->n_items; i++) if (items[i].type == CRD_HOLD && lay[i].stop >= 0) holds += items[i].a;
     const int32_t span = endScroll16 >= 0 ? endScroll16 : (total + H) * 16;
-    tim.length = hdr->length;
-    tim.burst = tBurst;
-    tim.rollStart = rollStart;
-    tim.holdTicks = holds;
-    tim.rollRows = span / 16;
     // Staying (CRD_FLAG_STAY), nothing closes it but a key: the last item comes `tail` before the music ends
     const bool stay = hdr->flags & CRD_FLAG_STAY;
-    tim.closeAt = !stay && hdr->length > T_CLOSE ? hdr->length - T_CLOSE : 0;
-    tim.fits = true;
     if (hdr->speed16) {
         rollRate = (int32_t) hdr->speed16 << 16;
     } else if (hdr->length && endScroll16 > 0) {
         const int32_t avail = (int32_t) hdr->length - (stay ? 0 : T_CLOSE) - (int32_t) hdr->tail - (int32_t) rollStart - (int32_t) holds;
         if (avail > 100) rollRate = (int32_t) (((uint64_t) span << 16) / (uint32_t) avail);
-        else tim.fits = false;
     }
-    tim.pixelsPerSecond = rollRate / 65536.0f / 16.0f * 50.0f;
-    tim.rollEnd = rollStart + holds + (uint32_t) (((uint64_t) span << 16) / (uint32_t) (rollRate ? rollRate : 1));
 }
 
 void CreditsEngine::end() {
@@ -532,32 +518,14 @@ bool CreditsEngine::frame() {
     if (!prepared) prepare();   // The very first
     if (finished) return false;
 
-    const uint32_t t0 = scr.clockUs ? scr.clockUs() : 0;
-
     // The rows of the frame prepared, right after the sync
     if (scr.split) scr.split(rowsPart, this);
     else drawRows(0, 1);
-
-    const uint32_t t1 = scr.clockUs ? scr.clockUs() : 0;
-    const int k = scene < 4 ? scene : 3;
 
     // And the next one, with the beam away from the window
     t++;
     advance();
     prepare();
-
-    if (scr.clockUs) {
-        const uint32_t t2 = scr.clockUs();
-        prof.last = t2 - t0;
-        prof.lastStart = t0;
-        prof.lastEnd = t2;
-        if (t2 - t1 > prof.nextMax[k]) prof.nextMax[k] = t2 - t1;
-        if (t2 - t0 > prof.worst[k]) {
-            prof.worst[k] = t2 - t0;
-            prof.rows[k] = t1 - t0;
-            prof.points[k] = t2 - t1;
-        }
-    }
 
     return true;
 }
@@ -945,9 +913,6 @@ void CreditsEngine::buildWire(int i) {
         wireProject(0); wireProject(1);
         wireEdges(0); wireEdges(1);
     }
-    const uint32_t n = (uint32_t) (nents[0] + nents[1]);
-    prof.wireNow = n;
-    if (n > prof.wireEntries) prof.wireEntries = n;
 }
 
 void CreditsEngine::stepRoll() {

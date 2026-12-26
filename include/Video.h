@@ -192,13 +192,6 @@ public:
 
   static void vgataskinit(void *unused);
 
-  // The ring ISR's timing, measured in it: how late it came at worst (CPU cycles: the gap to the
-  // next run against the usual one), how many times by more than a line (the DMA then plays the
-  // last batch of lines again and the frame is one batch longer: a monitor may lose sync), and
-  // at which frame (isrFrames counts them). For the log; isrStatsReset() starts again
-  static volatile uint32_t isrWorstLate, isrLateCount, isrWorstFrame, isrFrames;
-  static void isrStatsReset();
-
   static uint8_t** gb_buffer_vga;
   static uint32_t** gb_buffer_vga32;
   static uint8_t* videomem;

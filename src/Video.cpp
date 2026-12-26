@@ -137,36 +137,12 @@ void SDLClear(uint8_t color) {
 // Ring ISR: single batch, EOF on last inactive descriptor.
 // When ISR fires, DMA outputs last pixel → safe to modify stqe_next + bufs.
 //
-volatile uint32_t VIDEO::isrWorstLate = 0, VIDEO::isrLateCount = 0, VIDEO::isrWorstFrame = 0, VIDEO::isrFrames = 0;
-static uint32_t isrLast = 0, isrPrev = 0, isrUsual = 0;
-
-void VIDEO::isrStatsReset() {
-    isrUsual = 0;
-    isrWorstLate = 0;
-    isrLateCount = 0;
-}
-
 IRAM_ATTR void VGA6Bit::interrupt(void *arg) {
 
     VGA6Bit *vga = (VGA6Bit *)arg;
     DMABufferDescriptor *ring = vga->ringDesc;
     int dpb = vga->ringDescsPerBatch;
     int vgaLine = vga->ringLineIndex;
-
-    // How late this run is: a late one leaves a short gap to the next. Two gaps alike are the
-    // batch's own period; a gap shorter than it by more than a line means the DMA went on with the
-    // old lines before this ran
-    uint32_t now;
-    asm volatile("rsr %0, ccount" : "=a"(now));
-    const uint32_t gap = now - isrLast;
-    isrLast = now;
-    if (gap + (gap >> 6) >= isrPrev && isrPrev + (isrPrev >> 6) >= gap) isrUsual = gap;
-    isrPrev = gap;
-    if (isrUsual && gap < isrUsual) {
-        const uint32_t late = isrUsual - gap;
-        if (late > isrUsual / (uint32_t) (dpb >> 1)) VIDEO::isrLateCount = VIDEO::isrLateCount + 1;
-        if (late > VIDEO::isrWorstLate) { VIDEO::isrWorstLate = late; VIDEO::isrWorstFrame = VIDEO::isrFrames; }
-    }
 
     // Update pixel buf pointers — branch-free inner loops,
     // shift instead of division for vDiv 1 & 2
@@ -210,10 +186,7 @@ IRAM_ATTR void VGA6Bit::interrupt(void *arg) {
 
     vga->ringLineIndex = vgaLine;
 
-    if (isVsync) {
-        CPCESP::VID_vsync = true;
-        VIDEO::isrFrames = VIDEO::isrFrames + 1;
-    }
+    if (isVsync) CPCESP::VID_vsync = true;
 
 }
 
