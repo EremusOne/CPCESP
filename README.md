@@ -8,7 +8,13 @@ CPCESP is part of [RETROESPMachine](https://retroespmachine.com), as [ESPectrum]
 
 ## About this repository
 
-This repository holds the source code of CPCESP, published when a version is released. Everything needed to build it is here. Version 1.0 is the first one published. Development does not happen here, so **pull requests are not accepted**. You can report a problem in the issues, although there may not always be an answer. You are free to use, modify and share the code under the GNU GPL v3; see [Licenses](#licenses) for the parts that have their own terms.
+This repository holds the source code of CPCESP, published when a version is released. Everything needed to build it is here. Version 1.0 is the first one published. CPCESP is a personal project and its development does not happen here.
+
+- **Bug reports** are welcome in the issues. Please include the CPCESP version, your board, the video mode, the steps to reproduce the problem, and what you expected and what happened. I may fix it later, or not at all, and there may not always be an answer.
+- **Suggestions** are welcome in the issues too, but they are not a commitment: they may never be implemented.
+- **Code contributions**: I can't accept pull requests, patches or other forms of collaboration. It is only a matter of time: reviewing, testing and maintaining other people's code properly takes more than I can give to the project. I appreciate the interest.
+- **Plans**: there is no public roadmap and there are no dates.
+- **Modified versions**: the code is under the GNU GPL v3, which allows you to modify and share it as long as you also share your source code. If you do, please use a different name, make it clear that it is not the official version, and take care of its support. See [Licenses](#licenses) for the parts that have their own terms.
 
 ## Features
 
