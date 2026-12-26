@@ -6,15 +6,7 @@ Just connect a VGA monitor or CRT TV (with special VGA-RGB cable needed), a PS/2
 
 CPCESP is part of [RETROESPMachine](https://retroespmachine.com), as [ESPectrum](https://github.com/EremusOne/ESPectrum) is.
 
-## About this repository
-
-This repository holds the source code of CPCESP, published when a version is released. Everything needed to build it is here. Version 1.0 is the first one published. CPCESP is a personal project and its development does not happen here.
-
-- **Bug reports** are welcome in the issues. Please include the CPCESP version, your board, the video mode, the steps to reproduce the problem, and what you expected and what happened. I may fix it later, or not at all, and there may not always be an answer.
-- **Suggestions** are welcome in the issues too, but they are not a commitment: they may never be implemented.
-- **Code contributions**: I can't accept pull requests, patches or other forms of collaboration. It is only a matter of time: reviewing, testing and maintaining other people's code properly takes more than I can give to the project. I appreciate the interest.
-- **Plans**: there is no public roadmap and there are no dates.
-- **Modified versions**: the code is under the GNU GPL v3, which allows you to modify and share it as long as you also share your source code. If you do, please use a different name, make it clear that it is not the official version, and take care of its support. See [Licenses](#licenses) for the parts that have their own terms.
+The source code is published here when a version is released. Before opening an issue, please read [About this repository](#about-this-repository).
 
 ## Features
 
@@ -113,6 +105,16 @@ You can check the current video mode in the hardware info (SHIFT + F1).
 - [ESP32-SBC-FabGL board from Olimex](https://www.olimex.com/Products/Retro-Computers/ESP32-SBC-FabGL/open-source-hardware)
 - ESPectrum and ESPectrum+ boards
 - RobGo-RG boards (mono and stereo)
+
+## About this repository
+
+This repository holds the source code of CPCESP, published when a version is released. Everything needed to build it is here. Version 1.0 is the first one published. CPCESP is a personal project and its development does not happen here.
+
+- **Bug reports** are welcome in the issues. Please include the CPCESP version, your board, the video mode, the steps to reproduce the problem, and what you expected and what happened. I may fix it later, or not at all, and there may not always be an answer.
+- **Suggestions** are welcome in the issues too, but they are not a commitment: they may never be implemented.
+- **Code contributions**: I can't accept pull requests, patches or other forms of collaboration. It is only a matter of time: reviewing, testing and maintaining other people's code properly takes more than I can give to the project. I appreciate the interest.
+- **Plans**: there is no public roadmap and there are no dates.
+- **Modified versions**: the code is under the GNU GPL v3, which allows you to modify and share it as long as you also share your source code. If you do, please use a different name, make it clear that it is not the official version, and take care of its support. See [Licenses](#licenses) for the parts that have their own terms.
 
 ## Project links
 
