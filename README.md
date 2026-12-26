@@ -1,4 +1,4 @@
-![CPCESP](.github/cpcesp_logo.png)
+![CPCESP](.github/CPCESP_logo.png)
 
 This is an emulator of the Amstrad CPC family of 8 bit home microcomputers running on Espressif ESP32 SoC powered boards.
 
