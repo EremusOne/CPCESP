@@ -1,0 +1,7 @@
+ESP32video
+
+The VGA and 15 kHz RGB driver of the RETROESPMachine emulators. It comes from
+[ESP32Lib](https://github.com/bitluni/ESP32Lib) by bitluni, under the
+[Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+licence, with changes by Víctor Iborra. The CRT modes start from an idea and a first version by
+David Crespo.

@@ -1,96 +1,144 @@
-![CPCESP](https://zxespectrum.speccy.org/wp-content/uploads/2024/07/CPCESP-final.png)
+![CPCESP](.github/cpcesp_logo.png)
 
 This is an emulator of the Amstrad CPC family of 8 bit home microcomputers running on Espressif ESP32 SoC powered boards.
 
-Currently, it can be used "out of the box" with Lilygo's TTGo VGA32 board and Olimex's ESP32-SBC-FabGL board.
-
 Just connect a VGA monitor or CRT TV (with special VGA-RGB cable needed), a PS/2 keyboard, prepare a SD Card as needed and power via microUSB.
 
-This emulator is part of the [ESPectrum project](https://github.com/EremusOne/ESPectrum) and, in the near future, will be integrated on it.
+CPCESP is part of [RETROESPMachine](https://retroespmachine.com), as [ESPectrum](https://github.com/EremusOne/ESPectrum) is.
+
+## About this repository
+
+This repository holds the source code of CPCESP, published when a version is released. Everything needed to build it is here. Version 1.0 is the first one published. Development does not happen here, so **pull requests are not accepted**. You can report a problem in the issues, although there may not always be an answer. You are free to use, modify and share the code under the GNU GPL v3; see [Licenses](#licenses) for the parts that have their own terms.
 
 ## Features
 
-- Emulation of CPC 464, 664 and 6128 models
+- Emulation of CPC 464, 664 and 6128 models, with their ROMs in English, Spanish or French (the 664, in English only), and AMSDOS or ParaDOS 1.2 as disc ROM.
 - State of the art Z80 emulation (Authored by [José Luis Sánchez](https://github.com/jsanchezv/z80cpp))
-- 6 bpp VGA output (384x288, 400x300 and 720x288 resolutions @ 60 and 50hz modes) and CRT 15khz output ( 384x288 and 768x288 @ 50hz modes via VGA to RGB Scart cable).
-- AY-3-8912 sound emulation.
-- Complete CPC keyboard emulation mapped to PS/2 keyboard.
-- Loading of SNA v1, v2 and v3 (64 and 128K) and DSK file types.
-- 100 slots for saving / loading snapshots.
-- Complete file navigation system with autoindexing, folder support and search functions.
-- OSD menu in two languages: English & Spanish.
-
-## Work in progress
-
-- Everything! :D The emulator is in alpha stage (but with a lot of titles yet working perfectly :D ) and there's a lot of pending improvement: better SNA and DSK format support, TZX and CDT format support and snapshot saving and loading are the next things we probably add. Also, CRTC, GA and PPI emulation will get better at every release.
+- CRTC types 0 (HD6845S) and 1 (UM6845R) emulation, with a model of the monitor's sync.
+- 6 bpp VGA output (384x288, 400x300 and 720x288 at 50 and 60hz, and 720x576 at 50hz) and CRT 15khz output (384x288 and 768x288 at 50hz, via VGA to RGB Scart cable), with composite sync and scanlines options.
+- AY-3-8912 sound emulation, in stereo (ABC or ACB) on the boards that have it.
+- Two disk drives with DSK and EDSK support (read and write), 3" disks of two faces, blank disks creation and write protection.
+- CDT and CSW tapes with fast load, SAVE support, tape blocks browser and real audio loading.
+- SNA v1, v2 and v3 snapshots loading and saving, up to 576K.
+- Dk'tronics RAM expansions (128K, 320K and 576K) and Dandanator cartridge.
+- Complete CPC keyboard emulation mapped to PS/2 keyboard and to the ZX keyboard of the ESPectrum and ESPectrum+ boards.
+- Joysticks (DB9 to PS/2 converter) with configurable buttons, and AMX Mouse and SYMBiFACE II emulation through a PS/2 mouse.
+- Complete file navigation system with autoindexing, folder and ZIP support and search functions.
+- OSD menu in three languages: English, Spanish and French.
+- BMP screen capture to SD Card.
 
 ## Installing
 
-You can flash the binaries directly to the board. Check the [releases section](https://github.com/EremusOne/CPCESP_alpha/releases)
+The easiest method is using our online web flasher with Chrome or Edge: [cpcesp.retroespmachine.com](https://cpcesp.retroespmachine.com)
 
-## Compiling
+You can also download the firmware there and flash it to the board with [esptool](https://github.com/espressif/esptool). **If you come from an alpha, beta or rc version, CPCESP needs a clean and complete flash**, which erases the saved settings:
 
-The source code of the emulator will be published soon so you'll be able to compile it in the same way as ESPectrum project. Stay tuned!
+```
+esptool --chip esp32 erase-flash
+esptool --chip esp32 --baud 921600 write-flash 0x0 CPCESP-1.0.bin
+```
+
+On the first boot CPCESP may ask for the board.
+
+## Compiling and installing
+
+This version has been developed using [PlatformIO](https://platformio.org/) in VSCode, with ESP-IDF 4.4.5 (platform `espressif32@5.4`).
+
+- Clone this repo and open it from VSCode/PlatformIO. The components are all in `components/`: there is nothing else to download.
+- Execute task: Upload.
+
+The first time, or if you come from an earlier version, execute Erase Flash before Upload.
 
 ## How to prepare micro SD Card
 
 The SD card should be formatted in FAT16 / FAT32.
 
-Just that: then put your .sna and .dsk whenever you like and create and use folders as you need.
+Just that: then put your .sna, .dsk, .cdt, .csw and .zip files whenever you like and create and use folders as you need.
 
 There's also no need to sort files using external utilities: the emulator creates and updates indexes to sort files in folders by itself.
 
 ## Video modes supported
 
-Default video mode is VGA 384x288 60hz. Emulator will start in this mode.
-
-To change video mode press repeatedly this combination of keys just after powering on or after cold reset (F12):
+Default video mode is VGA 400x300 60hz. To change it, hold down one of these pairs of keys, switch the board on (or press its reset button) and keep them down until the picture appears. The mode is saved.
 
 - 1 + Q -> 384x288 VGA 60hz
 - 2 + Q -> 400x300 VGA 60hz
-- 3 + Q -> 720x288 VGA 60hz (real mode 2)
+- 3 + Q -> 720x288 VGA 60hz
 - 1 + W -> 384x288 VGA 50hz
-- 2 + W -> 400x300 VGA50hz
-- 3 + W -> 720x288 VGA 50 hz (real mode 2)
-- 1 + E -> 384x288 CRT 15khz 50hz
-- 2 + E -> 384x288 CRT 15khz 50hz
-- 3 + E -> 768x288 CRT 15khz 50hz (real mode 2)
+- 2 + W -> 400x300 VGA 50hz
+- 3 + W -> 720x288 VGA 50hz
+- 4 + W -> 720x576 VGA 50hz (576p)
+- 1 + E or 2 + E -> 384x288 CRT 15khz 50hz
+- 3 + E -> 768x288 CRT 15khz 50hz
+- 0 + Z -> Factory reset: erases CPCESP's settings
 
-You can check current video mode at lower line of help or hardware info dialogs.
+You can check the current video mode in the hardware info (SHIFT + F1).
 
 ## PS/2 Keyboard functions
 
 - F1 Main menu
-- F2 Load SNA
-- F5 Load DSK
-- F8 CPU stats ( [CPU] microsecs per CPU cycle, [IDL] idle microsecs, [FPS] Frames per second, [FND] FPS w/no delay applied )
+- F2 / F3 File browsers
+- F4 Active drive: A / B
+- F5 Play/Stop tape
+- F6 Snapshot browser
+- F7 Quick snapshot
+- F8 CPU and tape stats
 - F9 Volume down
 - F10 Volume up
 - F11 Hard reset
 - F12 Reset ESP32
-- CTRL + F1 Hardware info
+- SHIFT + F1 Hardware info
+- SHIFT + F2 Real audio-in toggle
+- SHIFT + F4 Eject the active drive's disk
+- SHIFT + F5 Eject tape
+- SHIFT + F7 / F8 Horizontal screen centering in CRT 15K modes
+- CTRL + F1 Help
 - CTRL + F2 Turbo mode
-- CTRL + F5..F8 Screen centering in CRT 15K/50hz mode
+- CTRL + F4 Turn over the active drive's disk
+- CTRL + F5 Tape blocks browser
+- CTRL + F7 / F8 Vertical screen centering in CRT 15K modes
 - Pause Pause
-
-## Project links
-
-- [Website](https://zxespectrum.speccy.org)
-- [Youtube Channel](https://www.youtube.com/@ZXESPectrum)
-- [Twitter](https://twitter.com/ZX_ESPectrum)
-- [Telegram](https://t.me/ZXESPectrum)
-
-## Contribute
-
-CPCESP is open source sofware licensed under GPL v3, you can use modify and share it for free. If you like CPCESP, please consider becoming Patreon or donating through Paypal. Your support help us to maintain and improve the project for all users. You can do it at the following links:
-
-- [Patreon](https://www.patreon.com/ESPectrum)
-- [Paypal](https://www.paypal.com/donate/?hosted_button_id=43GGRCYDS3K5S)
+- ScrollLock Switch "Cursor keys as joy" setting
+- PrntScr BMP screen capture (Folder /.cpcesp/bmp at SDCard)
 
 ## Supported hardware
 
 - [Lilygo FabGL VGA32](https://www.lilygo.cc/products/fabgl-vga32?_pos=1&_sid=b28e8cac0&_ss=r)
 - [ESP32-SBC-FabGL board from Olimex](https://www.olimex.com/Products/Retro-Computers/ESP32-SBC-FabGL/open-source-hardware)
+- ESPectrum and ESPectrum+ boards
+- RobGo-RG boards (mono and stereo)
+
+## Project links
+
+- [CPCESP website](https://cpcesp.retroespmachine.com)
+- [RETROESPMachine](https://retroespmachine.com)
+- [Youtube Channel](https://www.youtube.com/@ZXESPectrum)
+- [Twitter](https://twitter.com/ZX_ESPectrum)
+- [Telegram](https://t.me/ZXESPectrum)
+
+## Support the project
+
+If you like CPCESP, please consider becoming Patreon or making a donation. Your support helps to maintain and improve the project for all users. You can do it at the following links:
+
+- [Patreon](https://www.patreon.com/ESPectrum)
+- [Ko-fi](https://ko-fi.com/retroespmachine)
+- [Paypal](https://www.paypal.com/donate/?hosted_button_id=43GGRCYDS3K5S)
+
+## Licenses
+
+CPCESP is Copyright (c) 2024-2026 Víctor Iborra [Eremus]. It is free software under the [GNU General Public License v3](LICENSE) or later, except for the parts of others that have their own terms:
+
+- **ESP32video** (`components/ESP32video`), from bitluni's [ESP32Lib](https://github.com/bitluni/ESP32Lib), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **FabGL** (`components/fabgl`), Copyright (c) 2019-2022 Fabrizio Di Vittorio, with changes by Víctor Iborra, under the GNU GPL v3.
+- **Z80 emulation** (`src/Z80_JLS.cpp`, `include/Z80_JLS`), from [z80cpp](https://github.com/jsanchezv/z80cpp) by José Luis Sánchez, with changes by David Crespo and Víctor Iborra, under the GNU GPL v3.
+- **AY-3-8912 emulation** (`components/AY_REM`), based on libayemu by Alexander Sashnov and Roman Scherbakov, under the GNU GPL.
+- **uPD765 emulation** (`components/UPD765_REM`), Copyright 2017 Juan Carlos González Amestoy, with changes by Víctor Iborra, under the MIT license in those files. The **CRTC and PPI emulation** (`src/CRTC.cpp`, `src/Ports.cpp`) also starts from his code.
+- **pwm_audio** and **cmake_utilities** (`components/`), Copyright Espressif Systems, with changes in the first one by Víctor Iborra, under the Apache License 2.0.
+- **miniz** (`src/miniz`), by Rich Geldreich and others, under the terms in those files.
+- **ROMs** (`include/roms`). They are not under the GPL and belong to their owners. Amstrad CPC firmware, BASIC and AMSDOS: © Amstrad plc and Locomotive Software, redistributed with the kind permission of Amstrad. ParaDOS 1.2: Richard Wilson.
+- **Music of the credits** (`include/credits_data.h`): "No Inspiration", by Fireboy (Ozone / Cybertouch). It belongs to its author.
+- **Interceptor** (`include/egg_data.h`), a game by The Ridernight. It belongs to its author.
+- **Logos** of the Amigos y Usuarios de Amstrad (AUA), Patreon and Ko-fi in the credits: they belong to their owners.
 
 ## Thanks to
 
@@ -105,6 +153,9 @@ CPCESP is open source sofware licensed under GPL v3, you can use modify and shar
 - PS2 Driver from Fabrizio di Vittorio for his [FabGL library](https://github.com/fdivitto/FabGL).
 - [Amstrad PLC](https://web.archive.org/web/20190125111043/http://www.amstrad.com/) for kindly giving it's permission for it's copyrighted material to be redistributed (but Amstrad retains it's copyright).
 - [Jean Thomas](https://github.com/jeanthom/ESP32-APLL-cal) for his ESP32 APLL calculator.
+- Dandare, overCLK, mad3001 and collaborators for the Dandanator cartridge and its documentation.
+- Richard Wilson for ParaDOS.
+- The Ridernight for Interceptor and Fireboy (Ozone / Cybertouch) for the music of the credits.
 
 ## Thanks also to
 
