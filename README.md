@@ -150,15 +150,15 @@ CPCESP is Copyright (c) 2024-2026 Víctor Iborra [Eremus]. It is free software u
 
 ## Thanks to
 
+- [Juan Carlos González Amestoy](https://www.retrovirtualmachine.org) for his excellent emulator and his friendly help.
 - [Ackerman](https://github.com/rpsubc8) for his [CPC emulator port](https://github.com/rpsubc8/ESP32TinyCPC) to ESP32.
 - [elfuska](https://github.com/elfuska) for his improvements to Ackerman's TinyCPC.
-- [Juan Carlos González Amestoy](https://www.retrovirtualmachine.org) for his excellent emulator and his friendly help.
 - [Cesar Nicolás González](http://cngsoft.no-ip.org/cpcec.htm) for his excellent emulator and his friendly help.
 - [Francisco Gallego Román](https://github.com/gallegux) for his friendly help.
-- Z80 Emulation derived from [z80cpp](https://github.com/jsanchezv/z80cpp), authored by José Luis Sánchez.
-- VGA Driver from [ESP32Lib by BitLuni](https://github.com/bitluni/ESP32Lib).
-- AY-3-8912 emulation from [libayemu by Alexander Sashnov](https://asashnov.github.io/libayemu.html) and some adjustment from Ramón Martínez ["Rampa"](https://github.com/rampa069).
-- PS2 Driver from Fabrizio di Vittorio for his [FabGL library](https://github.com/fdivitto/FabGL).
+- José Luis Sánchez for his Z80 Emulation [z80cpp](https://github.com/jsanchezv/z80cpp) and his friendly help.
+- Bitluni for his VGA Driver [ESP32Lib by BitLuni](https://github.com/bitluni/ESP32Lib).
+- Alexander Sashnov for his AY-3-8912 emulation [libayemu by Alexander Sashnov](https://asashnov.github.io/libayemu.html) and Ramón Martínez ["Rampa"](https://github.com/rampa069) for his help fine tuning its output.
+- Fabrizio di Vittorio for his PS2 driver included in his [FabGL library](https://github.com/fdivitto/FabGL).
 - [Amstrad PLC](https://web.archive.org/web/20190125111043/http://www.amstrad.com/) for kindly giving it's permission for it's copyrighted material to be redistributed (but Amstrad retains it's copyright).
 - [Jean Thomas](https://github.com/jeanthom/ESP32-APLL-cal) for his ESP32 APLL calculator.
 - Dandare, overCLK, mad3001 and collaborators for the Dandanator cartridge and its documentation.
